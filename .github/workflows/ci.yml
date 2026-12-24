@@ -1,0 +1,40 @@
+
+name: Nix CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Format and lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check formatting
+        run: |
+          nix run nixpkgs#nixfmt -- --check $(find . -name '*.nix' -not -path './.git/*')
+
+      - name: Run Statix
+        run: |
+          nix run nixpkgs#statix -- check .
+
+      - name: Run Deadnix
+        run: |
+          nix run nixpkgs#deadnix -- --fail .
+
+      - name: Check Flake
+        run: nix flake check --no-build

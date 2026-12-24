@@ -1,0 +1,33 @@
+
+name: NixOS Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build main-pc
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Evaluate configuration
+        run: |
+          nix eval .#nixosConfigurations.main-pc.config.system.build.toplevel.drvPath
+
+      - name: Build NixOS configuration
+        run: |
+          nix build .#nixosConfigurations.main-pc.config.system.build.toplevel --no-link

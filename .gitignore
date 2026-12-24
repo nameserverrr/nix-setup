@@ -1,0 +1,16 @@
+# Nix build outputs
+result
+result-*
+
+# Temporary files
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Secrets
+.env
+.env.*
+secrets/
+*.pem
+*.key

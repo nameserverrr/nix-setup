@@ -9,10 +9,11 @@
     ./modules/development
   ];
 
-  home.username = "cxl";
-  home.homeDirectory = "/home/cxl";
-
-  home.stateVersion = "26.11";
+  home = {
+    username = "cxl";
+    homeDirectory = "/home/cxl";
+    stateVersion = "26.11";
+  };
 
   programs.home-manager.enable = true;
 }

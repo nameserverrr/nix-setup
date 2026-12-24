@@ -1,11 +1,17 @@
-{
-  services.xserver.enable = true;
-  services.displayManager.sddm.enable = true;
-  services.desktopManager.plasma6.enable = true;
+{ ... }:
 
-  services.xserver.xkb = {
-    layout = "gb";
-    variant = "";
+{
+  services = {
+    xserver = {
+      enable = true;
+      xkb = {
+        layout = "gb";
+        variant = "";
+      };
+    };
+
+    displayManager.sddm.enable = true;
+    desktopManager.plasma6.enable = true;
   };
 
   console.keyMap = "uk";

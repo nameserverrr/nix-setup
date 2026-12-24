@@ -6,11 +6,16 @@
     ./nix.nix
   ];
 
-  nixpkgs.config.allowUnfreePredicate = pkg:
+  nixpkgs.config.allowUnfreePredicate =
+    pkg:
     builtins.elem (lib.getName pkg) [
       "steam"
       "steam-unwrapped"
       "vscode"
+      "discord"
+      "discord-unwrapped"
+      "spotify"
+      "ookla-speedtest"
     ];
 
   system.stateVersion = "26.11";

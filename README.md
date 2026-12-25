@@ -1,19 +1,17 @@
 # NixOS · Main PC
 
-Personal, modular NixOS configuration for my main desktop.
+A personal, modular NixOS configuration for my desktop.
 
-Built around Nix Flakes, KDE Plasma 6, Home Manager, Docker and QEMU/KVM.
-
----
+Built with Nix Flakes and Home Manager, featuring KDE Plasma 6, Docker, and QEMU/KVM virtualisation.
 
 ## System Overview
 
 | Component | Configuration |
 |---|---|
-| OS | NixOS Unstable |
+| Operating System | NixOS Unstable |
 | Architecture | x86_64-linux |
-| Package Management | Nix Flakes |
-| Desktop | KDE Plasma 6 |
+| Configuration | Nix Flakes |
+| Desktop Environment | KDE Plasma 6 |
 | Display Manager | SDDM |
 | Bootloader | systemd-boot |
 | Audio | PipeWire |
@@ -27,9 +25,10 @@ Built around Nix Flakes, KDE Plasma 6, Home Manager, Docker and QEMU/KVM.
 | CPU | AMD Ryzen 5 9600X |
 | Memory | G.Skill Flare X5 DDR5 |
 | Storage | Samsung 850 EVO SSD |
-| Architecture | x86_64 |
 
 ## Virtualisation
+
+Virtual machine management using QEMU/KVM and libvirt.
 
 - QEMU/KVM
 - libvirt
@@ -40,45 +39,54 @@ Built around Nix Flakes, KDE Plasma 6, Home Manager, Docker and QEMU/KVM.
 
 ## Containers
 
+Docker-based container management with dedicated networking.
+
 - Docker Engine
 - Private bridge networking
 - Dedicated hosting network
 
-## Home Manager
+## Configuration Architecture
 
-User-level configuration is organised into independent modules.
+The configuration is split into two main areas:
 
-| Module | Purpose |
+- **Hosts:** System-level NixOS configuration and hardware-specific settings.
+- **Home:** User-level configuration managed through Home Manager.
+
+Each area is organised into independent modules to keep configuration maintainable and reusable.
+
+### Home Manager Modules
+
+| Module | Responsibility |
 |---|---|
-| Applications | User applications |
-| Desktop | KDE preferences |
-| Development | Development environments |
+| Applications | User applications and packages |
+| Desktop | KDE desktop preferences |
+| Development | Development tools and environments |
 | Editors | Editor configuration |
 | Git | Git configuration |
-| Shell | Zsh and aliases |
-| Terminal | Terminal configuration |
+| Shell | Zsh, aliases and shell environment |
 
-## System Modules
+### NixOS System Modules
 
-| Module | Purpose |
+| Module | Responsibility |
 |---|---|
-| Boot | Bootloader configuration |
-| Audio | PipeWire |
-| Desktop | KDE Plasma |
-| Networking | NetworkManager and DNS |
-| Users | User accounts and permissions |
-| Applications | System packages |
-| Hardware | Hardware configuration |
-| Storage | Mounts and application storage |
-| Virtualisation | QEMU/KVM and libvirt |
-| Containers | Docker |
+| Applications | System-wide packages |
+| Audio | PipeWire configuration |
+| Boot | Bootloader and boot settings |
+| Containers | Docker and container networking |
+| Desktop | KDE Plasma and display manager |
+| Hardware | Hardware-specific configuration |
+| Maintenance | System maintenance and scheduled jobs |
+| Networking | NetworkManager, DNS and firewall |
+| Notifications | ntfy notifications |
 | Services | System services |
-| Maintenance | Scheduled maintenance |
+| Storage | Mounts, application data and storage management |
 | System | Locale and Nix settings |
+| Users | User accounts and permissions |
+| Virtualisation | QEMU/KVM and libvirt |
 
 ## Maintenance
 
-Managed declaratively through systemd timers.
+Routine system maintenance is managed declaratively through systemd services and timers.
 
 - Weekly Nix garbage collection
 - Weekly Nix store optimisation
@@ -104,6 +112,7 @@ nix-config/
 │           ├── hardware/
 │           ├── maintenance/
 │           ├── networking/
+│           ├── notifications/
 │           ├── services/
 │           ├── storage/
 │           ├── system/
@@ -119,73 +128,4 @@ nix-config/
             ├── development/
             ├── editors/
             ├── git/
-            ├── shell/
-            └── terminal/
-```
-
-## Usage
-
-Run commands from the repository root.
-
-### Update Flake Inputs
-
-```bash
-nix flake update
-```
-
-### Validate Configuration
-
-```bash
-nix flake check
-```
-
-### Build Without Applying
-
-```bash
-sudo nixos-rebuild build --flake ~/nix-config#main-pc
-```
-
-### Apply Configuration
-
-```bash
-sudo nixos-rebuild switch --flake ~/nix-config#main-pc
-```
-
-### Update System
-
-```bash
-sudo nixos-rebuild switch --upgrade --flake ~/nix-config#main-pc
-```
-
-## Adding Packages
-
-System-wide packages:
-
-```text
-hosts/main-pc/modules/applications/packages.nix
-```
-
-User applications:
-
-```text
-home/cxl/modules/applications/
-```
-
-Development tools:
-
-```text
-home/cxl/modules/development/
-```
-
-## Philosophy
-
-- Declarative system configuration
-- Modular NixOS architecture
-- Reproducible builds using Flakes
-- User configuration managed through Home Manager
-- Minimal unnecessary services
-- System maintenance managed through systemd timers
-
----
-
-*Personal NixOS configuration · Main PC*
+            └── shell/

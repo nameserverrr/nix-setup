@@ -1,5 +1,7 @@
+
 {
   imports = [ ./shell.nix ];
+
   users.users.cxl = {
     isNormalUser = true;
     description = "Callum Collins";
@@ -8,7 +10,6 @@
       "networkmanager"
       "wheel"
       "libvirtd"
-      "docker"
     ];
   };
 }

@@ -1,7 +1,6 @@
 {
   imports = [
     ./modules/shell
-    ./modules/terminal
     ./modules/git
     ./modules/editors
     ./modules/desktop

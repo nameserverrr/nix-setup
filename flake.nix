@@ -19,11 +19,8 @@
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
-    in
-    {
-      formatter.${system} = pkgs.nixfmt-tree;
 
-      nixosConfigurations.main-pc = nixpkgs.lib.nixosSystem {
+      main-pc = nixpkgs.lib.nixosSystem {
         inherit system;
 
         modules = [
@@ -40,5 +37,12 @@
           }
         ];
       };
+    in
+    {
+      formatter.${system} = pkgs.nixfmt-tree;
+
+      packages.${system}.main-pc-iso = main-pc.config.system.build.images.iso;
+
+      nixosConfigurations.main-pc = main-pc;
     };
 }

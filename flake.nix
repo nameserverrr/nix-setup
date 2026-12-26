@@ -16,11 +16,15 @@
       home-manager,
       ...
     }:
+    let
+      system = "x86_64-linux";
+      pkgs = nixpkgs.legacyPackages.${system};
+    in
     {
-      formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt;
+      formatter.${system} = pkgs.nixfmt-tree;
 
       nixosConfigurations.main-pc = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
+        system = system;
 
         modules = [
           ./hosts/main-pc

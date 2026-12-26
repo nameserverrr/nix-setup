@@ -24,7 +24,7 @@
       formatter.${system} = pkgs.nixfmt-tree;
 
       nixosConfigurations.main-pc = nixpkgs.lib.nixosSystem {
-        system = system;
+        inherit system;
 
         modules = [
           ./hosts/main-pc

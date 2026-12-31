@@ -8,6 +8,28 @@
 }:
 
 let
+  # macOS-style pointers, with plain double arrows for resizing.
+  cursors = pkgs.runCommand "whitesur-cursors-double-arrows" { } ''
+    mkdir -p $out/share/icons
+    cp -r ${pkgs.whitesur-cursors}/share/icons/WhiteSur-cursors $out/share/icons/
+    chmod -R u+w $out
+    cd $out/share/icons/WhiteSur-cursors/cursors
+    use() {
+      local shape="$1"
+      shift
+      cp -L "$shape" "$shape.new"
+      for name in "$@"; do
+        rm -f "$name"
+        cp "$shape.new" "$name"
+      done
+      rm "$shape.new"
+    }
+    use size_hor left_side right_side w-resize e-resize ew-resize
+    use size_ver top_side bottom_side n-resize s-resize ns-resize
+    use size_fdiag top_left_corner bottom_right_corner nw-resize se-resize nwse-resize
+    use size_bdiag top_right_corner bottom_left_corner ne-resize sw-resize nesw-resize
+  '';
+
   # Title bars. The patch reports when a dragged window is dropped, which
   # window_dropped in hyprland.lua uses to snap it.
   hyprbars = pkgs.hyprlandPlugins.hyprbars.overrideAttrs (old: {
@@ -81,6 +103,10 @@ let
     substituteInPlace $out/components/DockItem.qml --replace-fail \
       'entry.execute()' \
       'Quickshell.execDetached({ command: entry.command, workingDirectory: entry.workingDirectory, environment: { QT_QPA_PLATFORMTHEME: "kde", QS_ICON_THEME: null } })'
+    # Activating an app that already has focus would leave it behind others.
+    substituteInPlace $out/components/DockItem.qml --replace-fail \
+      'runningToplevel.activate()' \
+      'runningToplevel.activate(); Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.window.bring_to_top()"])'
     patch -d $out -p1 < ${./dock-animations.patch}
   '';
 
@@ -418,6 +444,7 @@ in
     clipboard
     dock
     launchpad
+    cursors
     pkgs.inter
     pkgs.nerd-fonts.symbols-only
     pkgs.pavucontrol

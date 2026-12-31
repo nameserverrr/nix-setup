@@ -17,7 +17,7 @@ hl.on("hyprland.start", function()
 end)
 
 ---- Environment: KDE apps keep their theme and "Open with" list ----
-hl.env("XCURSOR_THEME", "breeze_cursors")
+hl.env("XCURSOR_THEME", "WhiteSur-cursors")
 hl.env("XCURSOR_SIZE", "24")
 hl.env("QT_QPA_PLATFORMTHEME", "kde")
 hl.env("XDG_MENU_PREFIX", "plasma-")
@@ -30,6 +30,8 @@ hl.config({
         gaps_out    = 10,
         border_size = 0,
         resize_on_border = true,
+        -- Show the resize pointer only right at the edge of a window.
+        extend_border_grab_area = 5,
         layout           = "dwindle",
         -- Dragged windows cling to screen edges and each other when close.
         snap = { enabled = true, monitor_gap = 12, window_gap = 12 },
@@ -100,7 +102,7 @@ else
     })
 end
 
----- Title bars with close, maximise and float buttons ----
+---- Title bars with close, send to back and maximise buttons ----
 -- Apps that draw their own window buttons, so they do not get a second set.
 local OWN_BUTTONS = { "discord", "firefox", "code", "chromium-browser", "google-chrome", "brave-browser", "steam" }
 local title_bar = 0
@@ -132,16 +134,12 @@ if hl.plugin.hyprbars then
         })
     end
     button("rgb(ff5f57)", "󰅖", "hl.dsp.window.close()")
-    button("rgb(febc2e)", "󰉧", [[hl.dsp.window.float({ action = "toggle" })]])
+    -- Yellow sends the window behind the others.
+    button("rgb(febc2e)", "󰉧", [[hl.dsp.window.alter_zorder({ mode = "bottom" })]])
     button("rgb(28c840)", "󰁌", [[hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })]])
 end
 
 ---- Windows ----
-hl.window_rule({
-    name  = "suppress-maximize-events",
-    match = { class = ".*" },
-    suppress_event = "maximize",
-})
 -- Windows stay where you put them instead of being tiled. Super+T tiles one.
 hl.window_rule({
     name  = "free-windows",
@@ -210,6 +208,14 @@ hl.on("window.open", function(window)
     -- Some apps pick their size a moment after opening.
     for _, delay in ipairs({ 30, 400 }) do
         hl.timer(function() fit(hl.get_window(address)) end, { timeout = delay, type = "oneshot" })
+    end
+end)
+
+-- Bring a window to the front when it is picked from the dock or keyboard.
+-- Focus that only follows the mouse (reason 1) leaves the order alone.
+hl.on("window.active", function(window, reason)
+    if window and window.floating and reason ~= 1 then
+        hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = "address:" .. window.address }))
     end
 end)
 

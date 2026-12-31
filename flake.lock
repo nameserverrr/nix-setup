@@ -20,6 +20,22 @@
         "type": "github"
       }
     },
+    "hyprland-dock": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1787462932,
+        "narHash": "sha256-t982esVqmYnReC0H5QdxiNbMrQD7StQLlzte4D3Fsww=",
+        "owner": "nick-friedrich",
+        "repo": "hyprland-dock",
+        "rev": "31728a8ca1ed33ef879be3db75ca412e4519a7fd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nick-friedrich",
+        "repo": "hyprland-dock",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1798133650,
@@ -62,6 +78,7 @@
     "root": {
       "inputs": {
         "home-manager": "home-manager",
+        "hyprland-dock": "hyprland-dock",
         "nixpkgs": "nixpkgs",
         "plasma-manager": "plasma-manager",
         "sops-nix": "sops-nix"

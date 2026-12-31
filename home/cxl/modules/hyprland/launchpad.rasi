@@ -1,0 +1,77 @@
+/* Floating glass panel with every app. Opened by tapping Super. */
+* {
+  font: "Inter 11";
+  background-color: transparent;
+  text-color: #ffffff;
+}
+
+window {
+  location: center;
+  anchor: center;
+  width: 940px;
+  height: 614px;
+  background-color: #ffffff21;
+  border-radius: 34px;
+}
+
+mainbox {
+  children: [ inputbar, listview ];
+  padding: 26px 30px 22px;
+  spacing: 22px;
+}
+
+inputbar {
+  children: [ textbox-search, entry ];
+  padding: 13px 20px;
+  spacing: 12px;
+  background-color: #ffffff26;
+  border-radius: 24px;
+}
+
+textbox-search {
+  expand: false;
+  content: "󰍉";
+  font: "Symbols Nerd Font 13";
+  text-color: #ffffffb3;
+  vertical-align: 0.5;
+}
+
+entry {
+  font: "Inter 13";
+  placeholder: "Search apps";
+  placeholder-color: #ffffff99;
+  vertical-align: 0.5;
+}
+
+listview {
+  columns: 6;
+  lines: 4;
+  flow: horizontal;
+  fixed-columns: true;
+  fixed-height: true;
+  scrollbar: false;
+  spacing: 6px;
+}
+
+element {
+  orientation: vertical;
+  padding: 14px 6px 12px;
+  spacing: 9px;
+  border-radius: 22px;
+  cursor: pointer;
+}
+
+element selected {
+  background-color: #ffffff33;
+}
+
+element-icon {
+  size: 64px;
+  horizontal-align: 0.5;
+  cursor: inherit;
+}
+
+element-text {
+  horizontal-align: 0.5;
+  cursor: inherit;
+}

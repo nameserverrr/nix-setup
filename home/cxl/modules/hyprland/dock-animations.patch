@@ -1,0 +1,114 @@
+--- a/components/DockItem.qml	2026-12-31 13:50:50.891936363 +0000
++++ b/components/DockItem.qml	2026-12-31 13:53:33.395193575 +0000
+@@ -48,6 +48,23 @@
+     ? 0
+     : Math.exp(-(distance * distance) / (magnificationRadius * magnificationRadius))
+   readonly property real iconScale: 1 + (magnification - 1) * influence
++  // Icons make room for the one under the pointer.
++  property real spread: pointerPosition < -1000 || dragHandler.active
++    ? 0
++    : 10 * Math.tanh((itemCenter - pointerPosition) / 45)
++  property real bounce: 0
++
++  Behavior on spread {
++    NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
++  }
++
++  SequentialAnimation {
++    id: launchBounce
++
++    loops: 2
++    NumberAnimation { target: root; property: "bounce"; to: 20; duration: 190; easing.type: Easing.OutQuad }
++    NumberAnimation { target: root; property: "bounce"; to: 0; duration: 190; easing.type: Easing.InQuad }
++  }
+ 
+   function normalizedId(value) {
+     return String(value || "").toLowerCase().replace(/\.desktop$/, "")
+@@ -107,6 +124,7 @@
+       runningToplevel.activate()
+       return
+     }
++    launchBounce.restart()
+     launch()
+   }
+ 
+@@ -119,8 +137,8 @@
+   height: vertical ? slotSize : slotSize + 6
+   z: dragHandler.active ? 2 : 0
+   transform: Translate {
+-    x: root.vertical ? 0 : root.dragOffset + root.reorderOffset
+-    y: root.vertical ? root.dragOffset + root.reorderOffset : 0
++    x: root.vertical ? 0 : root.dragOffset + root.reorderOffset + root.spread
++    y: root.vertical ? root.dragOffset + root.reorderOffset + root.spread : 0
+   }
+ 
+   Behavior on reorderOffset {
+@@ -146,19 +164,28 @@
+     scale: root.iconScale
+ 
+     Behavior on scale {
+-      NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
++      SpringAnimation { spring: 5; damping: 0.38; epsilon: 0.002 }
+     }
+ 
+     Rectangle {
+       anchors.fill: parent
+       anchors.margins: -4
+       radius: 14
+-      color: mouse.hovered ? Qt.rgba(1, 1, 1, 0.10) : "transparent"
++      color: "transparent"
+ 
+       Behavior on color { ColorAnimation { duration: 100 } }
+     }
+ 
+     IconImage {
++      id: icon
++
++      property real lift: mouse.hovered ? 5 : 0
++
++      Behavior on lift {
++        SpringAnimation { spring: 5; damping: 0.3; epsilon: 0.05 }
++      }
++
++      transform: Translate { y: root.vertical ? 0 : -(icon.lift + root.bounce) }
+       anchors.fill: parent
+       source: root.entry && root.entry.icon
+         ? Quickshell.iconPath(root.entry.icon, true)
+@@ -196,7 +223,8 @@
+     y: root.position === "top"
+       ? iconContainer.y + iconContainer.height + 12
+       : root.position === "bottom"
+-        ? iconContainer.y - height - 12
++        // Clear of the enlarged icon.
++        ? iconContainer.y - height - 14 - root.iconSize * (root.magnification - 1)
+         : (root.height - height) / 2
+     width: tooltipText.implicitWidth + 18
+     height: tooltipText.implicitHeight + 10
+--- a/components/Dock.qml	2026-12-31 13:53:33.382134981 +0000
++++ b/components/Dock.qml	2026-12-31 13:53:33.395270944 +0000
+@@ -44,7 +44,7 @@
+   readonly property int revealThickness: 3
+   readonly property int crossExtent: vertical
+     ? Math.ceil(iconSize * magnification + 80) + edgeMargin
+-    : Math.ceil(iconSize * magnification + 48) + edgeMargin
++    : Math.ceil(iconSize * magnification + 84) + edgeMargin
+   readonly property bool keepAutoHideOpen: windowPointer.hovered
+     || appPicker.visible || openMenuCount > 0 || dragSource >= 0
+   readonly property bool dockShown: !autoHide || autoHideRevealed
+@@ -123,7 +123,15 @@
+   Item {
+     id: interactionArea
+ 
+-    anchors.fill: parent
++    // Only the dock takes clicks, not the empty space kept above it for names.
++    anchors {
++      left: parent.left
++      right: parent.right
++      bottom: parent.bottom
++    }
++    height: root.vertical || root.position !== "bottom"
++      ? parent.height
++      : root.edgeMargin + 24 + root.iconSize * (pointer.hovered ? root.magnification : 1)
+   }
+ 
+   Item {

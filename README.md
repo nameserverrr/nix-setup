@@ -1,6 +1,6 @@
 # NixOS · Main PC
 
-My desktop, declared with Nix flakes and Home Manager: NixOS unstable, KDE Plasma 6, Docker and QEMU/KVM.
+My desktop, declared with Nix flakes and Home Manager: NixOS unstable, KDE Plasma 6 and Hyprland, Docker and QEMU/KVM.
 
 **Hardware:** AMD Ryzen 5 9600X, G.Skill Flare X5 DDR5, Samsung 850 EVO 1 TB (NixOS), Crucial P3 1 TB (Windows).
 
@@ -38,13 +38,51 @@ home/cxl/modules/
 ├── applications.nix         desktop apps
 ├── development.nix          everyday dev tools, direnv, Claude Code
 ├── git.nix                  Git identity and settings
-├── plasma.nix               KDE theme, wallpapers, lock and power
+├── hyprland/                Hyprland look, keys, bar, launcher and dock
+├── plasma.nix               KDE theme, dock, wallpapers, lock and power
 └── shell.nix                zsh, aliases, fzf, zoxide
 ```
 
 System modules hold what the machine needs. Anything personal goes in `home/cxl`.
 
 Unfree packages must be named in `hosts/main-pc/modules/nix.nix`.
+
+## Install an app
+
+```sh
+cal-nixinst vlc     # install, and save it in home/cxl/packages.json
+cal-nixrm vlc       # remove
+cal-nixlist         # what was installed this way
+```
+
+Find names on [search.nixos.org](https://search.nixos.org/packages).
+
+## Hyprland
+
+Pick Plasma or Hyprland on the login screen. They do not affect each other. Super is the Windows key.
+
+| Keys | Action |
+|---|---|
+| Tap Super, Super+A, or the first dock icon | Launchpad: every app in a grid |
+| Super+Space | Search and open apps |
+| Super+Return, Super+E, Super+B | Terminal, files, browser |
+| Super+Q | Close window |
+| Super+D | Show the desktop, and bring everything back |
+| Super+F, Super+T | Fullscreen, switch between free and tiled |
+| Super+left or right | Snap to half. Two halves share the screen: resize one and the other follows |
+| Super+up, Super+down | Fill the screen, back to the middle |
+| Drag a window to an edge or corner | Snap to a half or quarter; the top fills the screen |
+| Super+Shift+arrows | Move focus |
+| Super+1 to 0, with Shift | Go to workspace, send window there |
+| Super+left or right mouse drag | Move or resize |
+| Super+C, Super+V, Super+X | Copy, paste, cut, in every app and the terminal |
+| Super+Shift+V | Clipboard history |
+| Print, Super+Shift+S | Screenshot of everything, of an area |
+| Super+L, Super+Escape | Lock, power menu |
+
+Right-click the [dock](https://github.com/nick-friedrich/hyprland-dock) to add or remove apps, and drag to reorder. It saves this in `~/.config/hyprland-dock/dock.json`. Delete that file to go back to the defaults.
+
+After editing `hyprland.lua`, check it with `Hyprland --verify-config -c home/cxl/modules/hyprland/hyprland.lua`.
 
 ## Project toolchains
 

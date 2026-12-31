@@ -1,8 +1,10 @@
 {
   imports = [
     ./modules/applications.nix
+    ./modules/cal-nix.nix
     ./modules/development.nix
     ./modules/git.nix
+    ./modules/hyprland
     ./modules/plasma.nix
     ./modules/shell.nix
   ];

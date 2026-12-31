@@ -11,5 +11,12 @@
 
   console.keyMap = "uk";
 
-  programs.firefox.enable = true;
+  programs = {
+    firefox.enable = true;
+
+    # A second session on the login screen, next to Plasma.
+    # Its look and keys are in home/cxl/modules/hyprland.
+    hyprland.enable = true;
+    hyprlock.enable = true;
+  };
 }

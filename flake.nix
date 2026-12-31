@@ -17,6 +17,12 @@
       };
     };
 
+    # Dock for Hyprland. Not a flake, just the files at a pinned commit.
+    hyprland-dock = {
+      url = "github:nick-friedrich/hyprland-dock";
+      flake = false;
+    };
+
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -28,6 +34,7 @@
       self,
       nixpkgs,
       home-manager,
+      hyprland-dock,
       plasma-manager,
       sops-nix,
       ...
@@ -60,6 +67,7 @@
                 useGlobalPkgs = true;
                 useUserPackages = true;
                 backupFileExtension = "hm-backup";
+                extraSpecialArgs = { inherit hyprland-dock; };
                 sharedModules = [ plasma-manager.homeModules.plasma-manager ];
                 users.cxl = import ./home/cxl;
               };

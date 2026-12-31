@@ -147,10 +147,10 @@ hl.window_rule({
     float = true,
     persistent_size = true,
 })
--- Konsole opens tiny when it has no size to go by.
+-- Terminals open small when they have no size to go by.
 hl.window_rule({
     name  = "terminal-size",
-    match = { class = "^(org.kde.konsole)$" },
+    match = { class = "^(kitty|org.kde.konsole)$" },
     size  = "1000 640",
 })
 -- A hint of glass on KDE apps. Everything else stays solid.
@@ -338,8 +338,8 @@ local function run(keys, command, flags)
     hl.bind(keys, hl.dsp.exec_cmd(command), flags)
 end
 
-run("SUPER + Return",    "konsole")
-run("CTRL + ALT + T",    "konsole")
+run("SUPER + Return",    "kitty")
+run("CTRL + ALT + T",    "kitty")
 run("SUPER + Space",     "rofi -show drun")
 run("SUPER + A",         "hypr-launchpad")
 -- Tapping Super alone. Holding it for another shortcut does not count.
@@ -357,7 +357,7 @@ for _, key in ipairs({ "C", "V", "X" }) do
     hl.bind("SUPER + " .. key, function()
         local window = hl.get_active_window()
         if not window then return end
-        local terminal = window.class == "org.kde.konsole"
+        local terminal = window.class == "kitty" or window.class == "org.kde.konsole"
         hl.dispatch(hl.dsp.send_shortcut({
             mods = terminal and "CTRL SHIFT" or "CTRL", key = key, window = "address:" .. window.address }))
     end)

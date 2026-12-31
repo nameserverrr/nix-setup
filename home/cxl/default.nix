@@ -7,6 +7,7 @@
     ./modules/hyprland
     ./modules/plasma.nix
     ./modules/shell.nix
+    ./modules/terminal.nix
   ];
 
   home = {

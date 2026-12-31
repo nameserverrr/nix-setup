@@ -40,7 +40,8 @@ home/cxl/modules/
 ├── git.nix                  Git identity and settings
 ├── hyprland/                Hyprland look, keys, bar, launcher and dock
 ├── plasma.nix               KDE theme, dock, wallpapers, lock and power
-└── shell.nix                zsh, aliases, fzf, zoxide
+├── shell.nix                zsh, aliases, fzf, zoxide
+└── terminal.nix             kitty and the oh-my-posh prompt
 ```
 
 System modules hold what the machine needs. Anything personal goes in `home/cxl`.

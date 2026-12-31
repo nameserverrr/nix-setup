@@ -85,7 +85,7 @@ let
         "launchpad"
         "org.kde.dolphin"
         "firefox"
-        "org.kde.konsole"
+        "kitty"
         "dev.zed.Zed"
         "discord"
         "spotify"

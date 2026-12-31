@@ -1,132 +1,89 @@
 # NixOS · Main PC
 
-A personal, modular NixOS configuration for my desktop.
+My desktop, declared with Nix flakes and Home Manager: NixOS unstable, KDE Plasma 6, Docker and QEMU/KVM.
 
-Built with Nix Flakes and Home Manager, featuring KDE Plasma 6, Docker, and QEMU/KVM virtualisation.
+**Hardware:** AMD Ryzen 5 9600X, G.Skill Flare X5 DDR5, Samsung 850 EVO 1 TB (NixOS), Crucial P3 1 TB (Windows).
 
-## System Overview
+## Daily use
 
-| Component | Configuration |
+| Command | What it does |
 |---|---|
-| Operating System | NixOS Unstable |
-| Architecture | x86_64-linux |
-| Configuration | Nix Flakes |
-| Desktop Environment | KDE Plasma 6 |
-| Display Manager | SDDM |
-| Bootloader | systemd-boot |
-| Audio | PipeWire |
-| User Environment | Home Manager |
-| Networking | NetworkManager |
+| `check` | Format, lint and evaluate everything |
+| `build` | Build without activating |
+| `try` | Activate now, but keep the current boot default |
+| `rebuild` | Activate now and make it the boot default |
+| `update` | Update `flake.lock` |
+| `secrets` | Edit the encrypted secrets |
 
-## Hardware
+For risky changes such as a new desktop: make a branch, commit, `try`, and only then `rebuild`. If `try` goes wrong, reboot and you are back on the old system.
 
-| Component | Hardware |
-|---|---|
-| CPU | AMD Ryzen 5 9600X |
-| Memory | G.Skill Flare X5 DDR5 |
-| Storage | Samsung 850 EVO SSD |
+New files must be `git add`ed before Nix can see them.
 
-## Virtualisation
+To see which commit is running: `nixos-version --configuration-revision`.
 
-Virtual machine management using QEMU/KVM and libvirt.
+To go back a generation: `sudo nixos-rebuild switch --rollback`, or pick one in the boot menu.
 
-- QEMU/KVM
-- libvirt
-- OVMF firmware
-- SPICE
-- swtpm
-- virt-manager
-
-## Containers
-
-Docker-based container management with dedicated networking.
-
-- Docker Engine
-- Private bridge networking
-- Dedicated hosting network
-
-## Configuration Architecture
-
-The configuration is split into two main areas:
-
-- **Hosts:** System-level NixOS configuration and hardware-specific settings.
-- **Home:** User-level configuration managed through Home Manager.
-
-Each area is organised into independent modules to keep configuration maintainable and reusable.
-
-### Home Manager Modules
-
-| Module | Responsibility |
-|---|---|
-| Applications | User applications and packages |
-| Desktop | KDE desktop preferences |
-| Development | Development tools and environments |
-| Editors | Editor configuration |
-| Git | Git configuration |
-| Shell | Zsh, aliases and shell environment |
-
-### NixOS System Modules
-
-| Module | Responsibility |
-|---|---|
-| Applications | System-wide packages |
-| Audio | PipeWire configuration |
-| Boot | Bootloader and boot settings |
-| Containers | Docker and container networking |
-| Desktop | KDE Plasma and display manager |
-| Hardware | Hardware-specific configuration |
-| Maintenance | System maintenance and scheduled jobs |
-| Networking | NetworkManager, DNS and firewall |
-| Notifications | ntfy notifications |
-| Services | System services |
-| Storage | Mounts, application data and storage management |
-| System | Locale and Nix settings |
-| Users | User accounts and permissions |
-| Virtualisation | QEMU/KVM and libvirt |
-
-## Maintenance
-
-Routine system maintenance is managed declaratively through systemd services and timers.
-
-- Weekly Nix garbage collection
-- Weekly Nix store optimisation
-
-## Repository Structure
+## Layout
 
 ```text
-nix-config/
-├── flake.nix
-├── flake.lock
-├── README.md
-│
-├── hosts/
-│   └── main-pc/
-│       ├── default.nix
-│       ├── hardware-configuration.nix
-│       └── modules/
-│           ├── applications/
-│           ├── audio/
-│           ├── boot/
-│           ├── containers/
-│           ├── desktop/
-│           ├── hardware/
-│           ├── maintenance/
-│           ├── networking/
-│           ├── notifications/
-│           ├── services/
-│           ├── storage/
-│           ├── system/
-│           ├── users/
-│           └── virtualisation/
-│
-└── home/
-    └── cxl/
-        ├── default.nix
-        └── modules/
-            ├── applications/
-            ├── desktop/
-            ├── development/
-            ├── editors/
-            ├── git/
-            └── shell/
+flake.nix                    inputs, hosts, checks
+shells.nix                   toolchains for projects
+secrets/                     encrypted with sops
+hosts/main-pc/
+├── default.nix              list of modules
+├── hardware-configuration.nix
+└── modules/                 one file per concern
+hosts/installer/             live USB
+home/cxl/modules/
+├── applications.nix         desktop apps
+├── development.nix          everyday dev tools, direnv, Claude Code
+├── git.nix                  Git identity and settings
+├── plasma.nix               KDE theme, wallpapers, lock and power
+└── shell.nix                zsh, aliases, fzf, zoxide
 ```
+
+System modules hold what the machine needs. Anything personal goes in `home/cxl`.
+
+Unfree packages must be named in `hosts/main-pc/modules/nix.nix`.
+
+## Project toolchains
+
+PHP, Rust, Go and .NET are not installed globally. Each project asks for what it needs:
+
+```sh
+echo 'use flake ~/nix-config#rust' > .envrc   # or php, go, dotnet
+direnv allow
+```
+
+The tools then load whenever you `cd` in. Without a project: `nix develop ~/nix-config#go`.
+
+## Secrets
+
+Secrets live encrypted in `secrets/main-pc.yaml`, which is safe to commit, and are decrypted to `/run/secrets` at boot. Run `secrets` to edit them, then `rebuild`.
+
+**Back up `~/.config/sops/age/keys.txt` somewhere off this machine, such as a password manager.** Without it the secrets cannot be recovered. Never commit it.
+
+## Notifications
+
+Failures of Docker, libvirt, smartd and Nix garbage collection are sent to [ntfy](https://ntfy.sh). To turn it on, run `secrets`, set `ntfy_url` to `https://ntfy.sh/YOUR-LONG-RANDOM-TOPIC`, run `rebuild`, then test with `ntfy-send "It works"`.
+
+## Reinstalling
+
+1. Run `nix build .#installer-iso`, write `result/iso/*.iso` to a USB stick and boot it. It logs in by itself.
+2. Partition and mount the target at `/mnt`, with the EFI partition at `/mnt/boot`. **Leave the Windows disk alone.**
+3. Copy the config, put the backed-up age key in place and regenerate the hardware file, because the disk UUIDs will have changed:
+
+   ```sh
+   sudo mkdir -p /mnt/home/cxl
+   sudo cp -rL /etc/nix-config /mnt/home/cxl/nix-config
+   sudo chmod -R u+w /mnt/home/cxl/nix-config
+   sudo install -D -m 600 /path/to/keys.txt /mnt/home/cxl/.config/sops/age/keys.txt
+   sudo nixos-generate-config --root /mnt --show-hardware-config \
+     | sudo tee /mnt/home/cxl/nix-config/hosts/main-pc/hardware-configuration.nix
+   sudo nixos-install --flake /mnt/home/cxl/nix-config#main-pc
+   sudo nixos-enter --root /mnt -c 'passwd cxl && chown -R cxl:users /home/cxl'
+   ```
+
+The copy on the USB has no Git history. Clone the repo again afterwards.
+
+**Not covered:** VM disks, Docker volumes and databases. There are no backups yet, see `TODO.md`.

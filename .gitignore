@@ -8,9 +8,8 @@ result-*
 *~
 .DS_Store
 
-# Secrets
+# Plaintext secrets. Files in secrets/ are encrypted with sops and are committed.
 .env
 .env.*
-secrets/
 *.pem
 *.key

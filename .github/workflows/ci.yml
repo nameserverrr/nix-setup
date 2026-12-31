@@ -1,4 +1,3 @@
-
 name: Nix CI
 
 on:
@@ -12,7 +11,7 @@ permissions:
 
 jobs:
   checks:
-    name: Format and lint
+    name: Format, lint and evaluate
     runs-on: ubuntu-latest
 
     steps:
@@ -24,17 +23,6 @@ jobs:
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Check formatting
-        run: |
-          nix run nixpkgs#nixfmt -- --check $(find . -name '*.nix' -not -path './.git/*')
-
-      - name: Run Statix
-        run: |
-          nix run nixpkgs#statix -- check .
-
-      - name: Run Deadnix
-        run: |
-          nix run nixpkgs#deadnix -- --fail .
-
-      - name: Check Flake
-        run: nix flake check --no-build
+      # nixfmt, statix and deadnix are flake checks, so this matches `check` locally.
+      - name: Check flake
+        run: nix flake check --print-build-logs

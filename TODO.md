@@ -1,35 +1,7 @@
-# Project Roadmap
+# TODO
 
-A list of planned improvements and outstanding tasks.
-
-## System
-
-- [ ] Review NixOS module organisation
-- [ ] Improve system monitoring
-- [ ] Add failed systemd service notifications
-- [ ] Add disk space monitoring
-- [ ] Review firewall configuration
-
-## Automation
-
-- [ ] Expand ntfy notification scripts
-- [ ] Add scheduled health checks
-- [ ] Add Docker container monitoring
-- [ ] Add backup monitoring
-- [ ] Add NixOS rebuild notifications
-
-## Maintenance
-
-- [ ] Review garbage collection settings
-- [ ] Review scheduled optimisation
-- [ ] Add disk health checks
-- [ ] Document recovery procedures
-
-## Documentation
-
-- [x] Create project README
-- [ ] Document architecture
-- [ ] Document installation
-- [ ] Document maintenance
-- [ ] Document virtualisation
-- [ ] Document containers
+- [ ] **Backups** of Docker volumes, databases and VM disks. Needs a destination.
+- [ ] Back up the age key, see the README
+- [ ] Set the ntfy topic URL, see the README
+- [ ] Disk space alerts
+- [ ] Declare the Docker Compose stacks (Paymenter, Pterodactyl)

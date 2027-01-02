@@ -16,7 +16,7 @@
 
     # A second session on the login screen, next to Plasma.
     # Its look and keys are in home/cxl/modules/hyprland.
-    hyprland.enable = true;
-    hyprlock.enable = true;
+    hyprland.enable = false;
+    hyprlock.enable = false;
   };
 }
